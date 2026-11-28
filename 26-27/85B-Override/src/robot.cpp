@@ -12,7 +12,7 @@
 pros::Controller driveController(pros::E_CONTROLLER_MASTER);
 pros::Controller liftController(pros::E_CONTROLLER_PARTNER);
 
-pros::adi::Pneumatics blockerPiston('H', false);
+pros::adi::Pneumatics blockerPiston('B', false);
 pros::Motor intake(19, pros::MotorGearset::blue, pros::MotorEncoderUnits::degrees);
 pros::adi::Pneumatics intakePiston('A', false);
 pros::MotorGroup lift({-11, 20}, pros::MotorGearset::green, pros::MotorEncoderUnits::degrees);

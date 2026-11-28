@@ -1,6 +1,7 @@
 #include "main.h"
 #include "hardware/Motor/Motor.hpp"
 #include "pros/misc.h"
+#include "pros/rtos.hpp"
 #include "robot.hpp"
 
 // Can mess with bot
@@ -308,26 +309,105 @@ void intakeMotorHandler() {
     }
 }
 
-// Lifetime function to handle the interactions with the intake and blocking arm based on the controller inputs and to give direction to the intake motor handler
-void interactions() {
+// Global variables for wrist and claw states
+bool wristExtended = false;
+bool clawClamped = false;
+
+// Global variable for the target level of the lift (0 = bottom, increments of 1 for just a pin, 2 for a pin and a cone,)
+int targetLevel = 0;
+// Global variable for the size of the goal (-1 = low/alliance, 0 = medium (default), 1 = high)
+int goalSize = -0;
+
+// Future: Lifetime function to handle the lift based on the controller inputs using pid to controll the lift motors to the target level
+void liftHandler() {
     while (true) {
-        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP) && !matchLoad) {
-            if(blocking) {
+        // Implement PID control for the lift based on targetLevel and goalSize
+        if (pros::Task::notify_take(true, TIMEOUT_MAX)) {
+            // Placeholder for PID control logic
+            // You would implement the PID control here to move the lift to the target level
+        }
+        // This is a placeholder for future implementation
+        pros::delay(10);
+    }
+}
+
+// DO NOT TOUCH WITHOUT CONSULTING BRADBURY
+// Lifetime function to update the telemetry UI with the robot's position and heading and updates the controller screen
+void update_ui() {
+    while (true) {
+        // lv_label_set_text_fmt allows you to format strings exactly like printf
+        lv_label_set_text_fmt(x_label, "X: %.2f in", chassis.getX());
+        lv_label_set_text_fmt(y_label, "Y: %.2f in", chassis.getY());
+        lv_label_set_text_fmt(heading_label, "Heading: %.2f deg", chassis.getHeading());
+        lv_label_set_text_fmt(task_counter_label, "Task Counter: %d", pros::Task::get_count());
+
+        liftController.print(0, 0, "Lift Level: %d   ", targetLevel);
+        pros::delay(50);
+        liftController.print(1, 0, "Goal: %-8s ", goalSize == -1 ? "Alliance" : goalSize == 0 ? "Default" : goalSize == 1 ? "High" : "Unknown");
+        pros::delay(50);
+    }
+}
+
+// Main operator control loop
+void opcontrol() {
+    // Set the chassis brake mode to COAST for smoother driving during operator control
+    chassis.setBrakeMode(lemlib::BrakeMode::COAST);
+
+    // Start the lifetime tasks for interactions, intake motor control, placement, lift control, and telemetry UI updates
+    static pros::Task intakeMotorTask(intakeMotorHandler);
+    static pros::Task liftTask(liftHandler);
+    static pros::Task telemetryTask(update_ui);
+
+    // Main operator control loop
+    while (true) {
+   
+        //Current Implementation of lift control, will be replaced with PID control in the future
+        if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+            lift.move(127);
+        } else if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+            lift.move(-127);
+        } else {
+            lift.move(0);
+        }
+
+        if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
+            targetLevel+=2;
+        } else if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+            targetLevel++;
+        } else if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+            targetLevel-=2;
+            if (targetLevel < 0) {
+                targetLevel = 0;
+            }
+        } else if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+            targetLevel--;
+            if (targetLevel < 0) {
+                targetLevel = 0;
+            }
+        }
+
+        if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            targetLevel = 0;
+        }
+
+        if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+            liftTask.notify();
+        }
+
+        if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+            goalSize = goalSize == 1 ? -1 : goalSize + 1;
+        }
+
+        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
+            if(blocking && !matchLoad) {
                 blockerPiston.retract();
                 blocking = false;
-                pros::delay(50);
             }
-            intakePiston.extend();
-            matchLoad = true;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP) && matchLoad) {
-            intakePiston.retract();
-            matchLoad = false;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT) && !blocking) {
-            blockerPiston.extend();
-            blocking = true;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT) && blocking) {
-            blockerPiston.retract();
-            blocking = false;
+            intakePiston.toggle();
+            matchLoad = !matchLoad;
+        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+            blockerPiston.toggle();
+            blocking = !blocking;
         } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
             spinForToggle = !spinForToggle;
             toggleRight = false;
@@ -344,80 +424,14 @@ void interactions() {
             spinForIntake = false;
             spinReverse = false;
         }
-        pros::delay(10);
-    }
-}
 
-
-// Global variables for wrist and claw states
-bool wristExtended = false;
-bool clawClamped = false;
-
-// Lifetime function to handle the placement of the wrist and claw based on the controller inputs
-void placement() {
-    while (true) {
-        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X) && !wristExtended) {
-            wrist.extend();
-            wristExtended = true;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X) && wristExtended) {
-            wrist.retract();
-            wristExtended = false;
+        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            wrist.toggle();
+            wristExtended = !wristExtended;
         }
-        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A) && !clawClamped) {
-            claw.extend();
-            clawClamped = true;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A) && clawClamped) {
-            claw.retract();
-            clawClamped = false;
-        }
-
-        pros::delay(10);
-    }
-}
-
-// Global variable for the target level of the lift (0 = bottom, increments of 1 for just a pin, 2 for a pin and a cone,)
-int targetLevel = 0;
-
-// Future: Lifetime function to handle the lift based on the controller inputs using pid to controll the lift motors to the target level
-void liftHandler() {
-
-}
-
-// DO NOT TOUCH WITHOUT CONSULTING BRADBURY
-// Lifetime function to update the telemetry UI with the robot's position and heading
-void update_telemetry_ui() {
-    while (true) {
-        // lv_label_set_text_fmt allows you to format strings exactly like printf
-        lv_label_set_text_fmt(x_label, "X: %.2f in", chassis.getX());
-        lv_label_set_text_fmt(y_label, "Y: %.2f in", chassis.getY());
-        lv_label_set_text_fmt(heading_label, "Heading: %.2f deg", chassis.getHeading());
-        lv_label_set_text_fmt(task_counter_label, "Task Counter: %d", pros::Task::get_count());
-        pros::delay(100);
-    }
-}
-
-// Main operator control loop
-void opcontrol() {
-    // Set the chassis brake mode to COAST for smoother driving during operator control
-    chassis.setBrakeMode(lemlib::BrakeMode::COAST);
-
-    // Start the lifetime tasks for interactions, intake motor control, placement, lift control, and telemetry UI updates
-    static pros::Task InteractionsTask(interactions);
-    static pros::Task intakeMotorTask(intakeMotorHandler);
-    static pros::Task placementTask(placement);
-    static pros::Task liftTask(liftHandler);
-    static pros::Task telemetryTask(update_telemetry_ui);
-
-    // Main operator control loop
-    while (true) {
-   
-        //Current Implementation of lift control, will be replaced with PID control in the future
-        if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-            lift.move(127);
-        } else if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-            lift.move(-127);
-        } else {
-            lift.move(0);
+        if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) {
+            claw.toggle();
+            clawClamped = !clawClamped;
         }
 
         // Pass the drive controller inputs to the chassis for driving control
