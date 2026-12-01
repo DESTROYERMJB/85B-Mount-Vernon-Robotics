@@ -4,6 +4,10 @@
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
+//Auton Motor Groups (Temporary only for this competition until pid is tuned)
+pros::MotorGroup base({-1,-2,-3,10,9,8});
+pros::MotorGroup left({-1,-2,-3});
+pros::MotorGroup right({10,9,8});
 
 // Can mess with bot
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
@@ -214,7 +218,7 @@ void initialize() {
 }
 
 void disabled() {}
-ASSET(auton1_txt);
+
 void autonomous() {
    
     
@@ -226,14 +230,17 @@ void autonomous() {
    if (selected_alliance == 1 && selected_routine == 2) {
         return;
 }
-
   if (selected_alliance == 0) {
         // RED ALLIANCE
       switch (selected_routine) {
          case 0:
                 // Red Left
-        chassis.setPose(58.113, 13.205, 0);
-        chassis.follow(auton1_txt, 15, 2000);
+        claw.retract();
+        base.move_relative(-300, 100);
+        pros::delay(20);
+        lift.move_relative(-10000, 100);
+        pros::delay(10);
+        claw.extend();
         break;
         
         case 1:
