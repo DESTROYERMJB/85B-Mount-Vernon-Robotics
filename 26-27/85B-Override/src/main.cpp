@@ -1,3 +1,4 @@
+
 #include "main.h"
 #include "hardware/Motor/Motor.hpp"
 #include "pros/misc.h"
@@ -189,7 +190,6 @@ void screenSetup() {
     lv_label_set_text(task_counter_label, "Task Counter: 0");
     lv_obj_align(task_counter_label, LV_ALIGN_TOP_LEFT, 20, 120);
 }
-
 // CAN BREAK BOT
 // YOU CAN CARFELY MODIFY BUT DON'T DELETE ANYTHING IN INITIALIZE WITHOUT CONSULTING BRADBURY
 // Main initialization function called when the robot starts up
@@ -214,47 +214,50 @@ void initialize() {
 }
 
 void disabled() {}
-
+ASSET(auton1_txt);
 void autonomous() {
-    chassis.setBrakeMode(lemlib::BrakeMode::HOLD);
+   
     
-    while (selected_alliance == -1 && selected_routine == -1) {
-        pros::delay(50);
+   while (selected_alliance == -1 && selected_routine == -1) {
+       pros::delay(50);
     }
 
-    // Disallow Skills if Blue is selected
-    if (selected_alliance == 1 && selected_routine == 2) {
+    //Disallow Skills if Blue is selected
+   if (selected_alliance == 1 && selected_routine == 2) {
         return;
-    }
+}
 
-    if (selected_alliance == 0) {
+  if (selected_alliance == 0) {
         // RED ALLIANCE
-        switch (selected_routine) {
-            case 0:
+      switch (selected_routine) {
+         case 0:
                 // Red Left
-                break;
-            case 1:
+        chassis.setPose(58.113, 13.205, 0);
+        chassis.follow(auton1_txt, 15, 2000);
+        break;
+        
+        case 1:
                 // Red Right
-                break;
-            case 2:
+         break;
+         case 2:
                 // Red Skills
-                break;
+               break;
             default:
-                break;
-        }
-    } else if (selected_alliance == 1) {
+            break;
+      }
+  } else if (selected_alliance == 1) {
         // BLUE ALLIANCE
-        switch (selected_routine) {
-            case 0:
+    switch (selected_routine) {
+    case 0:
                 // Blue Left
-                break;
-            case 1:
+      break;
+       case 1:
                 // Blue Right
-                break;
-            default:
-                break;
-        }
+       break;
+      default:
+       break;
     }
+   }
 }
 
 // Global variables for whether the intake is in match load mode
