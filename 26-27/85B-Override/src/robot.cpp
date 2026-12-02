@@ -25,10 +25,7 @@ pros::Distance rightDistance(6);
 pros::Optical leftColor(13);
 pros::Optical rightColor(7);
 pros::Distance intakeSensor(21);
-//Auton Motor Groups (Temporary only for this competition until pid is tuned)
-pros::MotorGroup base({-1,-2,-3,10,9,8});
-pros::MotorGroup left({-1,-2,-3});
-pros::MotorGroup right({10,9,8});
+
 
 
 lemlib::Drivetrain drivetrain(

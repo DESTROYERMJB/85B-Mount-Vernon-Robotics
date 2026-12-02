@@ -235,12 +235,6 @@ void autonomous() {
       switch (selected_routine) {
          case 0:
                 // Red Left
-        claw.retract();
-        base.move_relative(-400, 100);
-        pros::delay(20);
-        lift.move_relative(-2000, 100);
-        pros::delay(10);
-        claw.extend();
         break;
         
         case 1:
@@ -257,6 +251,12 @@ void autonomous() {
     switch (selected_routine) {
     case 0:
                 // Blue Left
+        claw.retract();
+        base.move_relative(-400, 100);
+        pros::delay(20);
+        lift.move_relative(-2000, 100);
+        pros::delay(10);
+        claw.extend();
       break;
        case 1:
                 // Blue Right
