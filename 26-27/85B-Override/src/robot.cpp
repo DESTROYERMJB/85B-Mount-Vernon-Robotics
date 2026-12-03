@@ -33,14 +33,14 @@ lemlib::Drivetrain drivetrain(
     5
 );
 
-lemlib::LateralController lateralController(1, 0, 0, 0, 1, 200, 3, 500, 0);
-lemlib::AngularController angularController(3, 0, 0, 0, 0, 0, 0, 0, 0);
+lemlib::LateralController lateralController(2.2, 0, 0, 0, 0, 0, 0, 0, 0);
+lemlib::AngularController angularController(3, 0, .246, 0, 0, 0, 0, 0, 0);
 
 // odom sensors. Rotation sensors on smart ports (negative port = reversed)
 // TODO: confirm ports, reversals, wheel diameters, and offsets
 lemlib::V5InertialSensor imu(18);
-lemlib::TrackingWheel verticalTracker(-17, 2.75_in, 26.5_cm / 2);
-lemlib::TrackingWheel horizontalTracker(14, 2.75_in, -26.5_cm / 2);
+lemlib::TrackingWheel verticalTracker(-17, 2.75_in, -.125_in);
+lemlib::TrackingWheel horizontalTracker(14, 2.75_in, -3.625_in);
 lemlib::OdomSensors odomSensors(verticalTracker, horizontalTracker, imu);
 
 lemlib::Chassis chassis(drivetrain, lateralController, angularController, odomSensors, lemlib::DriveType::TANK);

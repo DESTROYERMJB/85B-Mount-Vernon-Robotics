@@ -197,6 +197,7 @@ void screenSetup() {
 // YOU CAN CARFELY MODIFY BUT DON'T DELETE ANYTHING IN INITIALIZE WITHOUT CONSULTING BRADBURY
 // Main initialization function called when the robot starts up
 void initialize() {
+    terminal.setLoggingLevel(logger::Level::DEBUG);
 
     // Initialize the LVGL library and create the screen
     screenSetup();
@@ -219,10 +220,6 @@ void initialize() {
 void disabled() {}
 
 void autonomous() {
-    
-    chassis.setPose(0, 0, 0);
-    chassis.setBrakeMode(lemlib::BrakeMode::HOLD);
-    chassis.turnToHeading(90, 20000, {}, false);
     
     while (selected_alliance == -1 && selected_routine == -1) {
         pros::delay(50);
@@ -363,6 +360,7 @@ void update_ui() {
 
 // Main operator control loop
 void opcontrol() {
+
     // Set the chassis brake mode to COAST for smoother driving during operator control
     chassis.setBrakeMode(lemlib::BrakeMode::COAST);
 
@@ -370,7 +368,13 @@ void opcontrol() {
     static pros::Task intakeMotorTask(intakeMotorHandler);
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
-    
+
+    pros::delay(2000);
+
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPoint(0, 24, 20000, {}, false);
+
+    /**
     // Main operator control loop
     while (true) {
    
@@ -455,5 +459,5 @@ void opcontrol() {
         pros::delay(10);
         
     }
-    
+    */
 }
