@@ -3,6 +3,9 @@
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
+#include "LemLog/logger/Sinks/Terminal.hpp"
+
+logger::Terminal terminal;
 
 // Can mess with bot
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
@@ -216,7 +219,10 @@ void initialize() {
 void disabled() {}
 
 void autonomous() {
+    
+    chassis.setPose(0, 0, 0);
     chassis.setBrakeMode(lemlib::BrakeMode::HOLD);
+    chassis.turnToHeading(90, 20000, {}, false);
     
     while (selected_alliance == -1 && selected_routine == -1) {
         pros::delay(50);
@@ -334,11 +340,18 @@ void liftHandler() {
 // DO NOT TOUCH WITHOUT CONSULTING BRADBURY
 // Lifetime function to update the telemetry UI with the robot's position and heading and updates the controller screen
 void update_ui() {
+    char buffer[64]; // Buffer to hold formatted text
     while (true) {
         // lv_label_set_text_fmt allows you to format strings exactly like printf
-        lv_label_set_text_fmt(x_label, "X: %.2f in", chassis.getX());
-        lv_label_set_text_fmt(y_label, "Y: %.2f in", chassis.getY());
-        lv_label_set_text_fmt(heading_label, "Heading: %.2f deg", chassis.getHeading());
+        snprintf(buffer, sizeof(buffer), "X: %.2f in", chassis.getX());
+        lv_label_set_text(x_label, buffer);
+
+        snprintf(buffer, sizeof(buffer), "Y: %.2f in", chassis.getY());
+        lv_label_set_text(y_label, buffer);
+
+        snprintf(buffer, sizeof(buffer), "Heading: %.2f deg", chassis.getHeading());
+        lv_label_set_text(heading_label, buffer);
+
         lv_label_set_text_fmt(task_counter_label, "Task Counter: %d", pros::Task::get_count());
 
         liftController.print(0, 0, "Lift Level: %d   ", targetLevel);
@@ -357,7 +370,7 @@ void opcontrol() {
     static pros::Task intakeMotorTask(intakeMotorHandler);
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
-
+    
     // Main operator control loop
     while (true) {
    
@@ -442,5 +455,5 @@ void opcontrol() {
         pros::delay(10);
         
     }
-
+    
 }

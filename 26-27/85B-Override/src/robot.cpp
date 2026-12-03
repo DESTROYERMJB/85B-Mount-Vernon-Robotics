@@ -16,8 +16,8 @@ pros::adi::Pneumatics blockerPiston('B', false);
 pros::Motor intake(19, pros::MotorGearset::blue, pros::MotorEncoderUnits::degrees);
 pros::adi::Pneumatics intakePiston('A', false);
 pros::MotorGroup lift({-11, 20}, pros::MotorGearset::green, pros::MotorEncoderUnits::degrees);
-pros::adi::Pneumatics wrist('C', false);
-pros::adi::Pneumatics claw('D', false);
+pros::adi::Pneumatics wrist('D', false);
+pros::adi::Pneumatics claw('C', false);
 pros::Distance leftDistance(5);
 pros::Distance rightDistance(6);
 pros::Optical leftColor(13);
@@ -34,7 +34,7 @@ lemlib::Drivetrain drivetrain(
 );
 
 lemlib::LateralController lateralController(1, 0, 0, 0, 1, 200, 3, 500, 0);
-lemlib::AngularController angularController(0.05, 0, 0, 0, 1, 2000, 3, 500, 0);
+lemlib::AngularController angularController(3, 0, 0, 0, 0, 0, 0, 0, 0);
 
 // odom sensors. Rotation sensors on smart ports (negative port = reversed)
 // TODO: confirm ports, reversals, wheel diameters, and offsets
