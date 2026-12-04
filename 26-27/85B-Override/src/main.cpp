@@ -5,7 +5,12 @@
 #include "pros/rtos.hpp"
 #include "robot.hpp"
 #include "LemLog/logger/Sinks/Terminal.hpp"
-
+ASSET(firstPin_txt);
+ASSET(Roller_txt);
+ASSET(oneandhalfPin_txt);
+ASSET(secondPin_txt);
+ASSET(twoandhalfPin_txt);
+ASSET(thirdPin_txt);
 logger::Terminal terminal;
 
 // Can mess with bot
@@ -251,6 +256,13 @@ void autonomous() {
     case 0:
                 // Blue Left
                 chassis.setPose(57.652,11.439, 320);
+                chassis.follow(firstPin_txt, 15, 2000);
+                chassis.follow(Roller_txt, 15, 2000);
+                chassis.follow(oneandhalfPin_txt, 15, 2000);
+                chassis.follow(secondPin_txt, 15, 2000);
+                chassis.follow(twoandhalfPin_txt, 15, 2000);
+                chassis.follow(thirdPin_txt, 15, 2000);
+
                 
       break;
        case 1:
