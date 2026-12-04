@@ -250,12 +250,8 @@ void autonomous() {
     switch (selected_routine) {
     case 0:
                 // Blue Left
-        claw.retract();
-        base.move_relative(-400, 100);
-        pros::delay(20);
-        lift.move_relative(-2000, 100);
-        pros::delay(10);
-        claw.extend();
+                chassis.setPose(57.652,11.439, 320);
+                
       break;
        case 1:
                 // Blue Right
