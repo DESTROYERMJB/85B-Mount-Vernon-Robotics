@@ -255,6 +255,7 @@ void autonomous() {
     switch (selected_routine) {
     case 0:
                 // Blue Left
+                chassis.calibrate();
                 chassis.setPose(57.652,11.439, 320);
                 chassis.follow(firstPin_txt, 15, 2000);
                 chassis.follow(Roller_txt, 15, 2000);
@@ -262,8 +263,6 @@ void autonomous() {
                 chassis.follow(secondPin_txt, 15, 2000);
                 chassis.follow(twoandhalfPin_txt, 15, 2000);
                 chassis.follow(thirdPin_txt, 15, 2000);
-
-                
       break;
        case 1:
                 // Blue Right
@@ -383,10 +382,9 @@ void opcontrol() {
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
 
-    pros::delay(2000);
+    
 
-    chassis.setPose(0, 0, 0);
-    chassis.moveToPoint(0, 48, 20000, {}, false);
+    
 
     
     // Main operator control loop
