@@ -27,9 +27,10 @@ static Angle calculateError(std::variant<Angle, V2Position> target, const Pose& 
                             std::optional<AngularDirection> direction = std::nullopt) {
     // if the target is an angle
     if (std::holds_alternative<Angle>(target)) return angleError(std::get<Angle>(target), pose.orientation, direction);
-    // otherwise, the target is a pose
-    else return pose.angleTo(std::get<V2Position>(target));
+    // otherwise, the target is a position
+    else return angleError(pose.angleTo(std::get<V2Position>(target)), pose.orientation, direction);
 }
+
 
 void turnTo(std::variant<Angle, V2Position> target, Time timeout, TurnToParams params, TurnToSettings settings) {
     // print debug info

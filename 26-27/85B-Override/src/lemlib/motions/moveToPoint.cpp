@@ -30,15 +30,15 @@ void moveToPoint(V2Position target, Time timeout, MoveToPointParams params, Move
         // check if the robot is close enough to start settling
         if (!close && pose.distanceTo(target) < 7.5_in) {
             close = true;
-            params.maxLateralSpeed = max(abs(prevLateralOut), 4.7);
-            params.maxAngularSpeed = max(abs(prevLateralOut), 4.7);
+            params.maxLateralSpeed = max(abs(prevLateralOut), .47);
+            params.maxAngularSpeed = max(abs(prevLateralOut), .47);
         }
 
         // calculate error
-        const Length lateralError = pose.distanceTo(target) * cos(angleError(pose.orientation, pose.angleTo(target)));
+        const Length lateralError = pose.distanceTo(target) * cos(angleError(pose.angleTo(target), pose.orientation));
         const Angle angularError = [&] {
             const Angle adjustedTheta = params.reversed ? pose.orientation + 180_stDeg : pose.orientation;
-            return angleError(adjustedTheta, pose.angleTo(target));
+            return angleError(pose.angleTo(target), adjustedTheta);
         }();
 
         // check exit conditions

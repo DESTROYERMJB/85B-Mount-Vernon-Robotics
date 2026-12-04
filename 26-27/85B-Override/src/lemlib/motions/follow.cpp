@@ -8,7 +8,8 @@ using namespace units;
 
 namespace lemlib {
 
-static logger::Helper logHelper("lemlib/motions/moveToPoint");
+// Line 11: fix logger name
+static logger::Helper logHelper("lemlib/motions/follow");
 
 /**
  * @brief function that returns elements in a file line, separated by a delimeter
@@ -228,29 +229,29 @@ void follow(const asset& asset, Length lookaheadDistance, Time timeout, FollowPa
         // get the curvature of the arc between the robot and the lookahead point
         const Curvature curvature = getSignedTangentArcCurvature(pose, lookaheadPose);
 
-        // get the target velocity of the robot
+        // get the target velocity of the robot (normalized from 0-127 to 0-1.0)
         const Number targetVel = [&] {
-            Number out = path.at(closestPoint).speed;
+            Number out = path.at(closestPoint).speed / 127.0;
             out = slew(out, prevVel, params.lateralSlew, helper.getDelta());
             prevVel = out;
             return out;
         }();
-        // calculate target left and right velocities
 
+        // calculate target left and right velocities
         Number targetLeftVel = targetVel * (2 + curvature * settings.trackWidth) / 2;
         Number targetRightVel = targetVel * (2 - curvature * settings.trackWidth) / 2;
 
-        // ratio the speeds to respect the max speed
-        float ratio = max(abs(targetLeftVel), abs(targetRightVel)) / 127;
-        if (ratio > 1) {
+        // ratio the speeds to respect the max speed (1.0)
+        const Number ratio = max(abs(targetLeftVel), abs(targetRightVel));
+        if (ratio > 1.0) {
             targetLeftVel /= ratio;
             targetRightVel /= ratio;
         }
 
         // move the drivetrain
         if (params.reversed) {
-            settings.leftMotors.move(-targetRightVel);
-            settings.rightMotors.move(-targetLeftVel);
+            settings.leftMotors.move(-targetLeftVel);
+            settings.rightMotors.move(-targetRightVel);
         } else {
             settings.leftMotors.move(targetLeftVel);
             settings.rightMotors.move(targetRightVel);
