@@ -262,7 +262,7 @@ void autonomous() {
                 
                 chassis.setPose(-57.652,11.439,140);
                 wrist.retract();
-                claw.extend();
+                claw.retract();
                 chassis.moveToPoint(-55.164,-14.366, 4000,{.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
@@ -306,7 +306,7 @@ void autonomous() {
                 // Blue Left
                 chassis.setPose(57.652,11.439,320);
                 wrist.retract();
-                claw.extend();
+                claw.retract();
                 chassis.moveToPoint(55.164, 14.366, 4000, {.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
