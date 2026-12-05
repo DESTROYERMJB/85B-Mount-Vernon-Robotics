@@ -260,35 +260,30 @@ void autonomous() {
             case 0:
                 // Red Left
                 
-                chassis.setPose(-57.652,11.439,140);
-                wrist.retract();
-                claw.extend();
-                chassis.moveToPoint(-55.164,-14.366, 4000,{.reversed = true}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
-                pros::delay(200);
-                lift.move_relative(-500, 100);
-                chassis.follow(RLRoller_txt, 15, 4000, {}, false);
-                while (toggleColorCheck(rightColor.get_hue())) {
-                    pros::delay(10);
-                }
-                chassis.follow(RLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
-                claw.extend();
-                pros::delay(200);
-                chassis.turnToHeading(160, 1000, {}, false);
-                chassis.moveToPoint(-43.017,12.562 , 4000, {.reversed = true}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
-                pros::delay(200);
-                chassis.turnToHeading(305, 1000, {}, false)
-;                chassis.moveToPoint(-32.333,5.684 , 4000, {.reversed = true}, false);
-                lift.move_relative(-500, 100);
-                claw.extend();
-                pros::delay(200);
-                chassis.turnToHeading(140, 1000, {}, false);
-                chassis.moveToPoint(-39.504, 15.05, 4000, {.reversed = false}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
+               // chassis.setPose(-57.652,11.439,140);
+               // wrist.retract();
+               // claw.extend();
+               // chassis.moveToPoint(-55.164,-14.366, 4000,{.reversed = true}, false)
+               // claw.retract();
+               // pros::delay(200);
+             //   chassis.follow(RLRoller_txt, 15, 4000, {}, false);
+                //while (toggleColorCheck(rightColor.get_hue())) {
+               //     pros::delay(10);
+               // }
+               // chassis.follow(RLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
+               // claw.extend();
+               // pros::delay(200);
+               // chassis.turnToHeading(160, 1000, {}, false);
+               // chassis.moveToPoint(-43.017,12.562 , 4000, {.reversed = true}, false);
+               // claw.retract();
+               // pros::delay(200);
+               // chassis.turnToHeading(305, 1000, {}, false)
+;              //  chassis.moveToPoint(-32.333,5.684 , 4000, {.reversed = true}, false);
+               // claw.extend();
+               // pros::delay(200);
+               // chassis.turnToHeading(140, 1000, {}, false);
+                //chassis.moveToPoint(-39.504, 15.05, 4000, {.reversed = false}, false);
+                //claw.retract();
                 break;
             case 1:
                 // Red Right
@@ -304,33 +299,28 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Blue Left
-                chassis.setPose(57.652,11.439,320);
-                wrist.retract();
-                claw.extend();
-                chassis.moveToPoint(55.164, 14.366, 4000, {.reversed = true}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
-                chassis.follow(BLRoller_txt, 15, 4000, {}, false);
-                while (toggleColorCheck(rightColor.get_hue())) {
-                    pros::delay(10);
-                }
-                lift.move_relative(-500, 100);
-                chassis.follow(BLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
-                claw.extend();
-                pros::delay(200);
-                chassis.turnToHeading(320, 1000, {}, false);
-                chassis.moveToPoint(43.017, -12.562, 4000, {.reversed = true}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
-                pros::delay(200);
-                chassis.turnToHeading(125, 1000, {}, false);
-                chassis.moveToPoint(32.333, -5.684, 4000, {.reversed = true}, false);
-                lift.move_relative(-500, 100);
-                claw.extend();
-                chassis.turnToHeading(320, 1000, {}, false);
-                chassis.moveToPoint(39.504, -15.05, 4000, {.reversed = true}, false);
-                lift.move_relative(500, 100);
-                claw.retract();
+               // chassis.setPose(57.652,11.439,320);
+                //wrist.retract();
+               // claw.extend();
+                //chassis.moveToPoint(55.164, 14.366, 4000, {.reversed = true}, false);
+              //  claw.retract();
+               // chassis.follow(BLRoller_txt, 15, 4000, {}, false);
+              //  while (toggleColorCheck(rightColor.get_hue())) {
+              //      pros::delay(10);
+                //}
+               // chassis.follow(BLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
+               // claw.extend();
+               // pros::delay(200);
+               /// chassis.turnToHeading(320, 1000, {}, false);
+               // chassis.moveToPoint(43.017, -12.562, 4000, {.reversed = true}, false);
+               // claw.retract();
+               // pros::delay(200);
+               // chassis.turnToHeading(125, 1000, {}, false);
+              //  chassis.moveToPoint(32.333, -5.684, 4000, {.reversed = true}, false);
+              //  claw.extend();
+              //  chassis.turnToHeading(320, 1000, {}, false);
+                //chassis.moveToPoint(39.504, -15.05, 4000, {.reversed = true}, false);
+               // claw.retract();
                 break;
             case 1:
                 // Blue Right
