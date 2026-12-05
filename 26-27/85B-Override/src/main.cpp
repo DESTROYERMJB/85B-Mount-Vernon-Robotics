@@ -261,24 +261,24 @@ void autonomous() {
                 // Red Left
                 wrist.retract();
                 chassis.setPose(-57.652,11.439,40);
-                chassis.follow(RLfirstPin_txt, 15, 2000, {}, false);
+                chassis.follow(RLfirstPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
-                chassis.follow(RLRoller_txt, 15, 2000, {}, false);
+                chassis.follow(RLRoller_txt, 15, 4000, {}, false);
                 while (toggleColorCheck(leftColor.get_hue())) {
                     pros::delay(10);
                 }
                 lift.move_relative(-2000, 100);
-                chassis.follow(RLoneandhalfPin_txt, 15, 2000, {}, false);
+                chassis.follow(RLoneandhalfPin_txt, 15, 4000, {}, false);
                 claw.retract();
-                chassis.follow(RLsecondPin_txt, 15, 2000, {}, false);
+                chassis.follow(RLsecondPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
                 pros::delay(200);
-                chassis.follow(RLsecondandhalfPin_txt, 15, 2000, {}, false);
+                chassis.follow(RLsecondandhalfPin_txt, 15, 4000, {}, false);
                 lift.move_relative(-2000, 100);
                 claw.retract();
-                chassis.follow(RLthirdPin_txt, 15, 2000, {}, false);
+                chassis.follow(RLthirdPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
                 break;
@@ -298,24 +298,24 @@ void autonomous() {
                 // Blue Left
                 chassis.setPose(57.652,11.439,320);
                 claw.retract();
-                chassis.follow(BLfirstPin_txt, 15, 2000, {}, false);
+                chassis.follow(BLfirstPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
-                chassis.follow(BLRoller_txt, 15, 2000, {}, false);
+                chassis.follow(BLRoller_txt, 15, 4000, {}, false);
                 while (toggleColorCheck(rightColor.get_hue())) {
                     pros::delay(10);
                 }
                 lift.move_relative(-2000, 100);
-                chassis.follow(BLoneandhalfPin_txt, 15, 2000, {}, false);
+                chassis.follow(BLoneandhalfPin_txt, 15, 4000, {}, false);
                 claw.retract();
-                chassis.follow(BLsecondPin_txt, 15, 2000, {}, false);
+                chassis.follow(BLsecondPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
                 pros::delay(200);
-                chassis.follow(BLsecondandhalfPin_txt, 15, 2000, {}, false);
+                chassis.follow(BLsecondandhalfPin_txt, 15, 4000, {}, false);
                 lift.move_relative(-2000, 100);
                 claw.retract();
-                chassis.follow(BLthirdPin_txt, 15, 2000, {}, false);
+                chassis.follow(BLthirdPin_txt, 15, 4000, {}, false);
                 lift.move_relative(2000, 100);
                 claw.extend();
                 break;
