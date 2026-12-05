@@ -3,9 +3,11 @@
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
-#include "LemLog/logger/Sinks/Terminal.hpp"
+#include "LemLog/logger/Sinks/terminal.hpp"
+#include "LemLog/logger/sinks/sd-card.hpp"
 
 logger::Terminal terminal;
+logger::SDCard sdCard("logs.txt", true);
 
 asset(RLfirstPin_txt);
 asset(RLRoller_txt);
@@ -211,6 +213,7 @@ void screenSetup() {
 // Main initialization function called when the robot starts up
 void initialize() {
     terminal.setLoggingLevel(logger::Level::DEBUG);
+    sdCard.setLoggingLevel(logger::Level::DEBUG);
 
     // Initialize the LVGL library and create the screen
     screenSetup();
