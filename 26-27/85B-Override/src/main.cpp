@@ -262,7 +262,7 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Red Left 
-               chassis.setPose(-57.652,11.439,140);
+               chassis.setPose(-57.652,-11.439,320);
                wrist.retract();
                claw.extend();
                chassis.moveToPoint(-55.164,-14.366, 4000,{.reversed = true}, false);
@@ -301,7 +301,7 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Blue Left
-                chassis.setPose(57.652,11.439,320);
+                chassis.setPose(57.652,11.439,140);
                 wrist.retract();
                 claw.extend();
                 chassis.moveToPoint(55.164, 14.366, 4000, {.reversed = true}, false);
