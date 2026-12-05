@@ -263,24 +263,30 @@ void autonomous() {
                 chassis.setPose(-57.652,11.439,140);
                 wrist.retract();
                 claw.extend();
-                chassis.follow(RLfirstPin_txt, 15, 4000, {}, false);
+                chassis.moveToPoint(-55.164,-14.366, 4000,{.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
+                pros::delay(200);
+                lift.move_relative(-500, 100);
                 chassis.follow(RLRoller_txt, 15, 4000, {}, false);
                 while (toggleColorCheck(rightColor.get_hue())) {
                     pros::delay(10);
                 }
-                lift.move_relative(-500, 100);
-                chassis.follow(RLoneandhalfPin_txt, 15, 4000, {}, false);
+                chassis.follow(RLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
                 claw.extend();
-                chassis.follow(RLsecondPin_txt, 15, 4000, {}, false);
+                pros::delay(200);
+                chassis.turnToHeading(160, 1000, {}, false);
+                chassis.moveToPoint(-43.017,12.562 , 4000, {.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
                 pros::delay(200);
-                chassis.follow(RLsecondandhalfPin_txt, 15, 4000, {}, false);
+                chassis.turnToHeading(305, 1000, {}, false)
+;                chassis.moveToPoint(-32.333,5.684 , 4000, {.reversed = true}, false);
                 lift.move_relative(-500, 100);
                 claw.extend();
-                chassis.follow(RLthirdPin_txt, 15, 4000, {}, false);
+                pros::delay(200);
+                chassis.turnToHeading(140, 1000, {}, false);
+                chassis.moveToPoint(-39.504, 15.05, 4000, {.reversed = false}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
                 break;
@@ -301,7 +307,7 @@ void autonomous() {
                 chassis.setPose(57.652,11.439,320);
                 wrist.retract();
                 claw.extend();
-                chassis.follow(BLfirstPin_txt, 15, 4000, {}, false);
+                chassis.moveToPoint(55.164, 14.366, 4000, {.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
                 chassis.follow(BLRoller_txt, 15, 4000, {}, false);
@@ -309,16 +315,20 @@ void autonomous() {
                     pros::delay(10);
                 }
                 lift.move_relative(-500, 100);
-                chassis.follow(BLoneandhalfPin_txt, 15, 4000, {}, false);
+                chassis.follow(BLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
                 claw.extend();
-                chassis.follow(BLsecondPin_txt, 15, 4000, {}, false);
+                pros::delay(200);
+                chassis.turnToHeading(320, 1000, {}, false);
+                chassis.moveToPoint(43.017, -12.562, 4000, {.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
                 pros::delay(200);
-                chassis.follow(BLsecondandhalfPin_txt, 15, 4000, {}, false);
+                chassis.turnToHeading(125, 1000, {}, false);
+                chassis.moveToPoint(32.333, -5.684, 4000, {.reversed = true}, false);
                 lift.move_relative(-500, 100);
                 claw.extend();
-                chassis.follow(BLthirdPin_txt, 15, 4000, {}, false);
+                chassis.turnToHeading(320, 1000, {}, false);
+                chassis.moveToPoint(39.504, -15.05, 4000, {.reversed = true}, false);
                 lift.move_relative(500, 100);
                 claw.retract();
                 break;
