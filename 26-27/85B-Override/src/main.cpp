@@ -1,6 +1,7 @@
 #include "main.h"
 #include "hardware/Motor/Motor.hpp"
 #include "pros/misc.h"
+#include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
 #include "LemLog/logger/Sinks/terminal.hpp"
@@ -222,7 +223,7 @@ void initialize() {
     rightColor.set_led_pwm(100);
     leftColor.set_led_pwm(100);
     lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_ROTATIONS);
+    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_DEGREES);
     lift.tare_position_all();
 
     // Calibrates Odom
@@ -235,6 +236,7 @@ void initialize() {
 
 void disabled() {}
 
+// Returns true when correct color
 // Function to check if the color detected by the optical sensor matches the selected alliance
 bool toggleColorCheck (double hue) {
     if (selected_alliance == 0 && ((hue < 25 || hue > 335))) {
@@ -264,16 +266,19 @@ void autonomous() {
                 // Red Left 
                chassis.setPose(-57.652,-11.439,320);
                wrist.retract();
-               chassis.moveToPoint(-53.083,-16.702, 4000,{.reversed = true}, false);
+               chassis.moveToPoint(-48,-21, 2000,{.reversed = true}, false);
                pros::delay(200);
                claw.extend();
                pros::delay(200);
+               lift.move_relative(50, 40);
                chassis.follow(RLRoller_txt, 15, 4000, {}, false);
+               intake.move(127);
                 while (toggleColorCheck(rightColor.get_hue())) {
                     pros::delay(10);
                 }
+                intake.move(0);
                 chassis.follow(RLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
-                claw.retract();
+                //claw.retract();
                 pros::delay(200);
                 chassis.turnToHeading(160, 1000, {}, false);
                 chassis.moveToPoint(-43.017,12.562 , 4000, {.reversed = true}, false);
@@ -303,15 +308,19 @@ void autonomous() {
                 // Blue Left
                 chassis.setPose(57.652,11.439,140);
                 wrist.retract();
-                chassis.moveToPoint(52.988, 16.887, 4000, {.reversed = true}, false);
+                chassis.moveToPoint(48, 21, 2000, {.reversed = true}, false);
                 pros::delay(200);
                 claw.extend();
+                pros::delay(200);
+                lift.move_relative(50, 40);
                 chassis.follow(BLRoller_txt, 15, 4000, {}, false);
+                intake.move(127);
                 while (toggleColorCheck(rightColor.get_hue())) {
                     pros::delay(10);
                 }
+                intake.move(0);
                 chassis.follow(BLoneandhalfPin_txt, 15, 4000, {.reversed = true}, false);
-                claw.retract();
+                //claw.retract();
                 pros::delay(200);
                 chassis.turnToHeading(320, 1000, {}, false);
                 chassis.moveToPoint(43.017, -12.562, 4000, {.reversed = true}, false);
