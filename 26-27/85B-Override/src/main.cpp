@@ -1,16 +1,12 @@
 #include "main.h"
 #include "hardware/Motor/Motor.hpp"
 #include "pros/misc.h"
+#include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
 #include "LemLog/logger/Sinks/Terminal.hpp"
 
 logger::Terminal terminal;
-
-// Can mess with bot
-// MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
-//Control Scheme: False = Match (Default), True = testing
-bool Testing = false;
 
 // CAN MESS WITH BOT
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
@@ -23,7 +19,7 @@ int selected_routine = -1;
 // CAN BREAK BOT
 // DO NOT TOUCH WITHOUT CONSULTING BRADBURY 
 // UI object pointers needed inside callbacks
-lv_obj_t * testing_btn = nullptr;
+lv_obj_t * lift_calibration_btn = nullptr;
 lv_obj_t * alliance_btnm = nullptr;
 lv_obj_t * routine_btnm = nullptr;
 
@@ -34,12 +30,6 @@ lv_obj_t * x_label;
 lv_obj_t * y_label;
 lv_obj_t * heading_label;
 lv_obj_t * task_counter_label;
-
-// DO NOT TOUCH WITHOUT CONSULTING BRADBURY
-// Button maps for LVGL 9 button matrices (always end with "")
-static const char * testing_map[] = {
-    "Match", "Testing", ""
-};
 
 // DO NOT TOUCH WITHOUT CONSULTING BRADBURY
 static const char * alliance_map[] = {
@@ -65,23 +55,28 @@ static void clear_btnm_selection(lv_obj_t * btnm, uint32_t btn_count) {
     }
 }
 
+void lift_calibration() {
+    // Move lift down until it hits the limit switch
+    lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD); // Set to coast to avoid strain on the motors
+    lift.move_velocity(-50); // Move down at a slow speed
+    while (lift.get_actual_velocity() < -1) { // Wait until the lift stops moving (hits the stopper)
+        pros::delay(10); // Small delay to prevent CPU hogging
+    }
+    lift.move(0); // Stop the lift
+
+    // Reset the encoder position to zero
+    lift.tare_position_all();
+}
+
 // CAN BREAK BOT
 // DO NOT TOUCH WITHOUT CONSULTING BRADBURY
 // Callback for Testing switch ("Match" or "Testing")
-void testing_event_cb(lv_event_t * e) {
-    if (lv_event_get_code(e) != LV_EVENT_VALUE_CHANGED) return;
+void lift_calibrate_cb(lv_event_t * e) {
+    lv_event_code_t code = lv_event_get_code(e);
 
-    lv_obj_t * obj = (lv_obj_t *)lv_event_get_target(e);
-    uint32_t id = lv_buttonmatrix_get_selected_button(obj);
-    if (id == LV_BUTTONMATRIX_BUTTON_NONE) return;
-
-    const char * txt = lv_buttonmatrix_get_button_text(obj, id);
-    if (!txt) return;
-
-    if (strcmp(txt, "Match") == 0) {
-        Testing = false;
-    } else if (strcmp(txt, "Testing") == 0) {
-        Testing = true;
+    if(code == LV_EVENT_CLICKED) {
+        // Trigger your calibration routine or load a calibration screen here
+        lift_calibration(); 
     }
 }
 
@@ -148,13 +143,11 @@ void screenSetup() {
     lv_obj_t * tabview = lv_tabview_create(lv_screen_active());
     lv_obj_t * auton_tab = lv_tabview_add_tab(tabview, "Auton Selector");
     lv_obj_t * developer_tab = lv_tabview_add_tab(tabview, "Developer");
-    // 1. Testing switch (top of Developer tab)
-    lv_obj_t * testing_btn = lv_buttonmatrix_create(developer_tab);
-    lv_buttonmatrix_set_map(testing_btn, testing_map);
-    lv_obj_set_size(testing_btn, 420, 50);
-    lv_obj_align(testing_btn, LV_ALIGN_TOP_MID, 0, 4);
-    lv_buttonmatrix_set_button_ctrl_all(testing_btn, LV_BUTTONMATRIX_CTRL_CHECKABLE);
-    lv_buttonmatrix_set_one_checked(testing_btn, true);
+    // 1. Lift Calibration button (top of Developer tab)
+    lv_obj_t * lift_calibration_btn = lv_button_create(developer_tab);
+    lv_obj_set_size(lift_calibration_btn, 420, 50);
+    lv_obj_align(lift_calibration_btn, LV_ALIGN_TOP_MID, 0, 4);
+    lv_obj_add_event_cb(lift_calibration_btn, lift_calibrate_cb, LV_EVENT_CLICKED, nullptr);
 
     // 2. Alliance switch (top of Auton tab)
     alliance_btnm = lv_buttonmatrix_create(auton_tab);
@@ -173,6 +166,9 @@ void screenSetup() {
     lv_buttonmatrix_set_button_ctrl_all(routine_btnm, LV_BUTTONMATRIX_CTRL_CHECKABLE);
     lv_buttonmatrix_set_one_checked(routine_btnm, true);
     lv_obj_add_event_cb(routine_btnm, routine_event_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+    lv_obj_t * lift_calibration_label = lv_label_create(lift_calibration_btn);
+    lv_label_set_text(lift_calibration_label, "Calibrate Lift");
+    lv_obj_center(lift_calibration_label);
 
 
     // Developer tab labels (keep your existing setup here)
@@ -206,7 +202,7 @@ void initialize() {
     rightColor.set_led_pwm(100);
     leftColor.set_led_pwm(100);
     lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_ROTATIONS);
+    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_DEGREES);
     lift.tare_position_all();
 
     // Calibrates Odom
@@ -328,6 +324,30 @@ void liftHandler() {
         if (pros::Task::notify_take(true, TIMEOUT_MAX)) {
             // Placeholder for PID control logic
             // You would implement the PID control here to move the lift to the target level
+            claw.extend();
+            lift.move(127);
+            while (lift.get_position() < 160) { // Gets to safe height for wrist to extend
+                pros::delay(10);
+            }
+            wrist.extend();
+            while (lift.get_position() < ((targetLevel * (1560.0 / 7.0)) + (goalSize == -1 ? 780.0 / 7.0 : goalSize == 0 ? 1392.0 / 7.0 : goalSize == 1 ? 2088.0 / 7.0 : 0.0))) { // Moves to target level
+                pros::delay(10);
+            }
+            lift.move(0);
+            while (!pros::Task::notify_take(true, 100)) {
+                pros::delay(10);
+            }
+            claw.retract();
+            while (!pros::Task::notify_take(true, 100)) {
+                pros::delay(10);
+            }
+            wrist.retract();
+            lift.move(-127);
+            while (lift.get_position() > 70) { // Moves lift back down to bottom
+                pros::delay(10);
+            }
+            lift_calibration();
+
         }
         // This is a placeholder for future implementation
         pros::delay(10);
@@ -369,12 +389,6 @@ void opcontrol() {
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
 
-    pros::delay(2000);
-
-    chassis.setPose(0, 0, 0);
-    chassis.moveToPoint(0, 24, 20000, {}, false);
-
-    /**
     // Main operator control loop
     while (true) {
    
@@ -459,5 +473,4 @@ void opcontrol() {
         pros::delay(10);
         
     }
-    */
 }
