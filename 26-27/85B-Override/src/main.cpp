@@ -355,9 +355,9 @@ void intakeMotorHandler() {
         if (spinForToggle) {
             while (spinForToggle) {
                 if (toggleRight && !toggleColorCheck(rightColor.get_hue())) {
-                    intake.move(127);
+                    intake.move_velocity(300);
                 } else if (!toggleRight && !toggleColorCheck(leftColor.get_hue())) {
-                    intake.move(127);
+                    intake.move_velocity(300);
                 } else {
                     intake.move(0);
                 }
@@ -499,6 +499,11 @@ void opcontrol() {
         }
 
         if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            if (!wristExtended && blocking) {
+                wrist.extend();
+            } else {
+                wrist.retract();
+            }
             wrist.toggle();
             wristExtended = !wristExtended;
         }
