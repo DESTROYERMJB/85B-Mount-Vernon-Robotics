@@ -7,6 +7,19 @@
 
 logger::Terminal terminal;
 
+asset(RLfirstPin_txt);
+asset(RLRoller_txt);
+asset(RLoneandhalfPin_txt);
+asset(RLsecondPin_txt);
+asset(RLsecondandhalfPin_txt);
+asset(RLthirdPin_txt);
+asset(BLfirstPin_txt);
+asset(BLRoller_txt);
+asset(BLoneandhalfPin_txt);
+asset(BLsecondPin_txt);
+asset(BLsecondandhalfPin_txt);
+asset(BLthirdPin_txt);
+
 // Can mess with bot
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
 //Control Scheme: False = Match (Default), True = testing
@@ -219,6 +232,17 @@ void initialize() {
 
 void disabled() {}
 
+// Function to check if the color detected by the optical sensor matches the selected alliance
+bool toggleColorCheck (double hue) {
+    if (selected_alliance == 0 && ((hue < 25 || hue > 335))) {
+        return true;
+    } else if (selected_alliance == 1 && (hue > 200 && hue < 250)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
 void autonomous() {
     
     while (selected_alliance == -1 && selected_routine == -1) {
@@ -235,6 +259,28 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Red Left
+                wrist.retract();
+                chassis.setPose(-57.652,11.439,40);
+                chassis.follow(RLfirstPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
+                chassis.follow(RLRoller_txt, 15, 2000);
+                while (toggleColorCheck(leftColor.get_hue())) {
+                    pros::delay(10);
+                }
+                lift.move_relative(-2000, 100);
+                chassis.follow(RLoneandhalfPin_txt, 15, 2000);
+                claw.retract();
+                chassis.follow(RLsecondPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
+                pros::delay(200);
+                chassis.follow(RLsecondandhalfPin_txt, 15, 2000);
+                lift.move_relative(-2000, 100);
+                claw.retract();
+                chassis.follow(RLthirdPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
                 break;
             case 1:
                 // Red Right
@@ -250,6 +296,28 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Blue Left
+                chassis.setPose(57.652,11.439,320);
+                claw.retract();
+                chassis.follow(BLfirstPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
+                chassis.follow(BLRoller_txt, 15, 2000);
+                while (toggleColorCheck(rightColor.get_hue())) {
+                    pros::delay(10);
+                }
+                lift.move_relative(-2000, 100);
+                chassis.follow(BLoneandhalfPin_txt, 15, 2000);
+                claw.retract();
+                chassis.follow(BLsecondPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
+                pros::delay(200);
+                chassis.follow(BLsecondandhalfPin_txt, 15, 2000);
+                lift.move_relative(-2000, 100);
+                claw.retract();
+                chassis.follow(BLthirdPin_txt, 15, 2000);
+                lift.move_relative(2000, 100);
+                claw.extend();
                 break;
             case 1:
                 // Blue Right
@@ -275,17 +343,6 @@ bool spinForIntake = false;
 bool spinReverse = false;
 // Global variable for whether we are spinning the toggle for the right side (true) or left side (false)
 bool toggleRight = false;
-
-// Function to check if the color detected by the optical sensor matches the selected alliance
-bool toggleColorCheck (double hue) {
-    if (selected_alliance == 0 && ((hue < 25 || hue > 335))) {
-        return true;
-    } else if (selected_alliance == 1 && (hue > 200 && hue < 250)) {
-        return true;
-    } else {
-        return false;
-    }
-}
 
 // Lifetime function to handle the intake motor based on the global variables
 void intakeMotorHandler() {
