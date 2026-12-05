@@ -369,12 +369,6 @@ void opcontrol() {
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
 
-    pros::delay(2000);
-
-    chassis.setPose(0, 0, 0);
-    chassis.moveToPoint(0, 24, 20000, {}, false);
-
-    /**
     // Main operator control loop
     while (true) {
    
@@ -459,5 +453,4 @@ void opcontrol() {
         pros::delay(10);
         
     }
-    */
 }
