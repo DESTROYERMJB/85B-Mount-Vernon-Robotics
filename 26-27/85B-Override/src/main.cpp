@@ -258,8 +258,7 @@ void autonomous() {
         // RED ALLIANCE
         switch (selected_routine) {
             case 0:
-                // Red Left
-                
+                // Red Left 
                // chassis.setPose(-57.652,11.439,140);
                // wrist.retract();
                // claw.extend();
