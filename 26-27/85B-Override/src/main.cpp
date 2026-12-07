@@ -324,13 +324,13 @@ void liftHandler() {
         if (pros::Task::notify_take(true, TIMEOUT_MAX)) {
             // Placeholder for PID control logic
             // You would implement the PID control here to move the lift to the target level
-            claw.extend();
+            claw.retract();
             lift.move(127);
             while (lift.get_position() < 160) { // Gets to safe height for wrist to extend
                 pros::delay(10);
             }
             wrist.extend();
-            while (lift.get_position() < ((targetLevel * (1560.0 / 7.0)) + (goalSize == -1 ? 780.0 / 7.0 : goalSize == 0 ? 1392.0 / 7.0 : goalSize == 1 ? 2088.0 / 7.0 : 0.0))) { // Moves to target level
+            while (lift.get_position() < ((targetLevel * (1560.0 / 7.0)) + (goalSize == -1 ? 780.0 / 7.0 : goalSize == 0 ? 1392.0 / 7.0 : goalSize == 1 ? 2088.0 / 7.0 : 0.0)-160)) { // Moves to target level
                 pros::delay(10);
             }
             lift.move(0);
@@ -391,15 +391,6 @@ void opcontrol() {
 
     // Main operator control loop
     while (true) {
-   
-        //Current Implementation of lift control, will be replaced with PID control in the future
-        if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-            lift.move(127);
-        } else if (liftController.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-            lift.move(-127);
-        } else {
-            lift.move(0);
-        }
 
         if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
             targetLevel+=2;
