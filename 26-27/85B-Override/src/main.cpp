@@ -220,8 +220,7 @@ void initialize() {
     screenSetup();
 
     // Initialize the robot hardware and subsystems
-    rightColor.set_led_pwm(100);
-    leftColor.set_led_pwm(100);
+    toggleColor.set_led_pwm(100);
     lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_DEGREES);
     lift.tare_position_all();
@@ -273,7 +272,7 @@ void autonomous() {
                lift.move_relative(50, 40);
                chassis.follow(RLRoller_txt, 15, 4000, {}, false);
                intake.move(127);
-                while (toggleColorCheck(rightColor.get_hue())) {
+                while (toggleColorCheck(toggleColor.get_hue())) {
                     pros::delay(10);
                 }
                 intake.move(0);
@@ -315,7 +314,7 @@ void autonomous() {
                 lift.move_relative(50, 40);
                 chassis.follow(BLRoller_txt, 15, 4000, {}, false);
                 intake.move(127);
-                while (toggleColorCheck(rightColor.get_hue())) {
+                while (toggleColorCheck(toggleColor.get_hue())) {
                     pros::delay(10);
                 }
                 intake.move(0);
@@ -355,27 +354,23 @@ bool spinForToggle = false;
 bool spinForIntake = false;
 // spinReverse indicates the intake is spinning in reverse (outtake)
 bool spinReverse = false;
-// Global variable for whether we are spinning the toggle for the right side (true) or left side (false)
-bool toggleRight = false;
 
 // Lifetime function to handle the intake motor based on the global variables
 void intakeMotorHandler() {
     while (true) {
         if (spinForToggle) {
             while (spinForToggle) {
-                if (toggleRight && !toggleColorCheck(rightColor.get_hue())) {
-                    intake.move_velocity(300);
-                } else if (!toggleRight && !toggleColorCheck(leftColor.get_hue())) {
-                    intake.move_velocity(300);
+                if (!toggleColorCheck(toggleColor.get_hue())) {
+                    intake.move_velocity(100);
                 } else {
                     intake.move(0);
                 }
                 pros::delay(10);
             }
         } else if (spinForIntake && !spinReverse) {
-            intake.move(127);
+            intake.move_velocity(100);
         } else if (spinForIntake && spinReverse) {
-            intake.move(-127);
+            intake.move_velocity(-100);
         } else {
             intake.move(0);
         }
@@ -490,12 +485,8 @@ void opcontrol() {
         } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
             blockerPiston.toggle();
             blocking = !blocking;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+        } else if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
             spinForToggle = !spinForToggle;
-            toggleRight = false;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-            spinForToggle = !spinForToggle;
-            toggleRight = true;
         } else if (driveController.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             spinForIntake = true;
             spinReverse = false;
