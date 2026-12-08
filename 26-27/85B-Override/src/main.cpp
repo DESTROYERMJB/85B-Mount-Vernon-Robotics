@@ -256,7 +256,8 @@ void autonomous() {
                 // Red Left 
                wrist.extend();
                intake.move_relative(180, 100);
-               chassis.setPose()
+               chassis.setPose(-61.489, -4.321, 90);
+               chassis.follow()
                
                 break;
             case 1:
