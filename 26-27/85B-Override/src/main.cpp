@@ -11,17 +11,8 @@ logger::Terminal terminal;
 logger::SDCard sdCard("logs.txt", true);
 
 asset(RLfirstPin_txt);
-asset(RLRoller_txt);
-asset(RLoneandhalfPin_txt);
-asset(RLsecondPin_txt);
-asset(RLsecondandhalfPin_txt);
-asset(RLthirdPin_txt);
 asset(BLfirstPin_txt);
-asset(BLRoller_txt);
-asset(BLoneandhalfPin_txt);
-asset(BLsecondPin_txt);
-asset(BLsecondandhalfPin_txt);
-asset(BLthirdPin_txt);
+
 
 // Can mess with bot
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
