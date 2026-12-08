@@ -10,8 +10,8 @@
 logger::Terminal terminal;
 logger::SDCard sdCard("logs.txt", true);
 
-asset(RLfirstPin_txt);
-asset(BLfirstPin_txt);
+asset(RLsecondPin_txt);
+asset(BLsecondPin_txt);
 
 
 // Can mess with bot
@@ -254,13 +254,18 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Red Left 
+               wrist.extend();
                chassis.setPose(-57.652,-11.439,320);
-               wrist.retract();
-               chassis.moveToPoint(-48,-21, 2000,{.reversed = true}, false);
+               chassis.moveToPoint(-48,-21, 1000,{.reversed = true}, false);
                pros::delay(200);
                claw.extend();
                pros::delay(200);
                lift.move_relative(50, 70);
+               chassis.moveToPoint(-57.652, -11.439,2000, {}, false);
+               lift.move_relative(50, 70);
+               chassis.follow(RLsecondPin_txt, 15, 2000);
+               claw.retract();
+               
                 break;
             case 1:
                 // Red Right
@@ -276,13 +281,18 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Blue Left
+                wrist.extend();
                 chassis.setPose(57.652, 11.439, 140);
-                wrist.retract();
-                chassis.moveToPoint(48, 21, 2000, {.reversed = true}, false);
+                chassis.moveToPoint(48, 21, 1000, {.reversed = true}, false);
                 pros::delay(200);
                 claw.extend();
                 pros::delay(200);
                 lift.move_relative(50, 70);
+                chassis.moveToPoint(57.652, 11.439,2000, {}, false);
+                lift.move_relative(-50, 70);
+                chassis.follow(BLsecondPin_txt, 15, 2000);
+                claw.retract();
+
                 break;
             case 1:
                 // Blue Right
