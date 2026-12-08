@@ -10,8 +10,8 @@
 logger::Terminal terminal;
 logger::SDCard sdCard("logs.txt", true);
 
-asset(RLsecondPin_txt);
-asset(BLsecondPin_txt);
+asset(RLfirstPin_txt);
+asset(BLfirstPin_txt);
 
 
 // Can mess with bot
@@ -255,6 +255,8 @@ void autonomous() {
             case 0:
                 // Red Left 
                wrist.extend();
+               intake.move_relative(180, 100);
+               chassis.setPose()
                
                 break;
             case 1:
@@ -272,6 +274,7 @@ void autonomous() {
             case 0:
                 // Blue Left
                 wrist.extend();
+                intake.move_relative(180, 100);
 
                 break;
             case 1:
