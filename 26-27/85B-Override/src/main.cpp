@@ -255,16 +255,6 @@ void autonomous() {
             case 0:
                 // Red Left 
                wrist.extend();
-               chassis.setPose(-57.652,-11.439,320);
-               chassis.moveToPoint(-48,-21, 1000,{.reversed = true}, false);
-               pros::delay(200);
-               claw.extend();
-               pros::delay(200);
-               lift.move_relative(50, 70);
-               chassis.moveToPoint(-57.652, -11.439,2000, {}, false);
-               lift.move_relative(50, 70);
-               chassis.follow(RLsecondPin_txt, 15, 2000);
-               claw.retract();
                
                 break;
             case 1:
@@ -282,16 +272,6 @@ void autonomous() {
             case 0:
                 // Blue Left
                 wrist.extend();
-                chassis.setPose(57.652, 11.439, 140);
-                chassis.moveToPoint(48, 21, 1000, {.reversed = true}, false);
-                pros::delay(200);
-                claw.extend();
-                pros::delay(200);
-                lift.move_relative(50, 70);
-                chassis.moveToPoint(57.652, 11.439,2000, {}, false);
-                lift.move_relative(-50, 70);
-                chassis.follow(BLsecondPin_txt, 15, 2000);
-                claw.retract();
 
                 break;
             case 1:
