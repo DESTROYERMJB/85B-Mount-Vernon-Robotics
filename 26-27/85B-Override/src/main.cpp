@@ -1,17 +1,18 @@
-
 #include "main.h"
 #include "hardware/Motor/Motor.hpp"
 #include "pros/misc.h"
+#include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include "robot.hpp"
-#include "LemLog/logger/Sinks/Terminal.hpp"
-ASSET(firstPin_txt);
-ASSET(Roller_txt);
-ASSET(oneandhalfPin_txt);
-ASSET(secondPin_txt);
-ASSET(twoandhalfPin_txt);
-ASSET(thirdPin_txt);
+#include "LemLog/logger/Sinks/terminal.hpp"
+#include "LemLog/logger/sinks/sd-card.hpp"
+
 logger::Terminal terminal;
+logger::SDCard sdCard("logs.txt", true);
+
+asset(RLfirstPin_txt);
+asset(BLfirstPin_txt);
+
 
 // Can mess with bot
 // MODIFY CAREFULLY OTHERWISE CONSULT BRADBURY
@@ -198,20 +199,21 @@ void screenSetup() {
     lv_label_set_text(task_counter_label, "Task Counter: 0");
     lv_obj_align(task_counter_label, LV_ALIGN_TOP_LEFT, 20, 120);
 }
+
 // CAN BREAK BOT
 // YOU CAN CARFELY MODIFY BUT DON'T DELETE ANYTHING IN INITIALIZE WITHOUT CONSULTING BRADBURY
 // Main initialization function called when the robot starts up
 void initialize() {
     terminal.setLoggingLevel(logger::Level::DEBUG);
+    sdCard.setLoggingLevel(logger::Level::DEBUG);
 
     // Initialize the LVGL library and create the screen
     screenSetup();
 
     // Initialize the robot hardware and subsystems
-    rightColor.set_led_pwm(100);
-    leftColor.set_led_pwm(100);
+    toggleColor.set_led_pwm(100);
     lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_ROTATIONS);
+    lift.set_encoder_units_all(pros::E_MOTOR_ENCODER_DEGREES);
     lift.tare_position_all();
 
     // Calibrates Odom
@@ -224,53 +226,65 @@ void initialize() {
 
 void disabled() {}
 
+// Returns true when correct color
+// Function to check if the color detected by the optical sensor matches the selected alliance
+bool toggleColorCheck (double hue) {
+    if (selected_alliance == 0 && ((hue < 25 || hue > 335))) {
+        return true;
+    } else if (selected_alliance == 1 && (hue > 200 && hue < 250)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
 void autonomous() {
     
-   while (selected_alliance == -1 && selected_routine == -1) {
-       pros::delay(50);
+    while (selected_alliance == -1 && selected_routine == -1) {
+        pros::delay(50);
     }
 
-    //Disallow Skills if Blue is selected
-   if (selected_alliance == 1 && selected_routine == 2) {
+    // Disallow Skills if Blue is selected
+    if (selected_alliance == 1 && selected_routine == 2) {
         return;
-}
-  if (selected_alliance == 0) {
-        // RED ALLIANCE
-      switch (selected_routine) {
-         case 0:
-                // Red Left
-        break;
-        
-        case 1:
-                // Red Right
-         break;
-         case 2:
-                // Red Skills
-               break;
-            default:
-            break;
-      }
-  } else if (selected_alliance == 1) {
-        // BLUE ALLIANCE
-    switch (selected_routine) {
-    case 0:
-                // Blue Left
-                chassis.calibrate();
-                chassis.setPose(57.652,11.439, 320);
-                chassis.follow(firstPin_txt, 15, 2000);
-                chassis.follow(Roller_txt, 15, 2000);
-                chassis.follow(oneandhalfPin_txt, 15, 2000);
-                chassis.follow(secondPin_txt, 15, 2000);
-                chassis.follow(twoandhalfPin_txt, 15, 2000);
-                chassis.follow(thirdPin_txt, 15, 2000);
-      break;
-       case 1:
-                // Blue Right
-       break;
-      default:
-       break;
     }
-   }
+
+    if (selected_alliance == 0) {
+        // RED ALLIANCE
+        switch (selected_routine) {
+            case 0:
+                // Red Left 
+               wrist.extend();
+               intake.move_relative(180, 100);
+               chassis.setPose(-61.489, -4.321, 90);
+               chassis.follow()
+               
+                break;
+            case 1:
+                // Red Right
+                break;
+            case 2:
+                // Red Skills
+                break;
+            default:
+                break;
+        }
+    } else if (selected_alliance == 1) {
+        // BLUE ALLIANCE
+        switch (selected_routine) {
+            case 0:
+                // Blue Left
+                wrist.extend();
+                intake.move_relative(180, 100);
+
+                break;
+            case 1:
+                // Blue Right
+                break;
+            default:
+                break;
+        }
+    }
 }
 
 // Global variables for whether the intake is in match load mode
@@ -286,38 +300,23 @@ bool spinForToggle = false;
 bool spinForIntake = false;
 // spinReverse indicates the intake is spinning in reverse (outtake)
 bool spinReverse = false;
-// Global variable for whether we are spinning the toggle for the right side (true) or left side (false)
-bool toggleRight = false;
-
-// Function to check if the color detected by the optical sensor matches the selected alliance
-bool toggleColorCheck (double hue) {
-    if (selected_alliance == 0 && ((hue < 25 || hue > 335))) {
-        return true;
-    } else if (selected_alliance == 1 && (hue > 200 && hue < 250)) {
-        return true;
-    } else {
-        return false;
-    }
-}
 
 // Lifetime function to handle the intake motor based on the global variables
 void intakeMotorHandler() {
     while (true) {
         if (spinForToggle) {
             while (spinForToggle) {
-                if (toggleRight && !toggleColorCheck(rightColor.get_hue())) {
-                    intake.move(127);
-                } else if (!toggleRight && !toggleColorCheck(leftColor.get_hue())) {
-                    intake.move(127);
+                if (!toggleColorCheck(toggleColor.get_hue())) {
+                    intake.move_velocity(100);
                 } else {
                     intake.move(0);
                 }
                 pros::delay(10);
             }
         } else if (spinForIntake && !spinReverse) {
-            intake.move(127);
+            intake.move_velocity(100);
         } else if (spinForIntake && spinReverse) {
-            intake.move(-127);
+            intake.move_velocity(-100);
         } else {
             intake.move(0);
         }
@@ -382,11 +381,6 @@ void opcontrol() {
     static pros::Task liftTask(liftHandler);
     static pros::Task telemetryTask(update_ui);
 
-    
-
-    
-
-    
     // Main operator control loop
     while (true) {
    
@@ -437,12 +431,8 @@ void opcontrol() {
         } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
             blockerPiston.toggle();
             blocking = !blocking;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+        } else if (liftController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
             spinForToggle = !spinForToggle;
-            toggleRight = false;
-        } else if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-            spinForToggle = !spinForToggle;
-            toggleRight = true;
         } else if (driveController.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             spinForIntake = true;
             spinReverse = false;
@@ -455,6 +445,11 @@ void opcontrol() {
         }
 
         if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            if (!wristExtended && blocking) {
+                wrist.extend();
+            } else {
+                wrist.retract();
+            }
             wrist.toggle();
             wristExtended = !wristExtended;
         }
@@ -471,5 +466,4 @@ void opcontrol() {
         pros::delay(10);
         
     }
-    
 }
