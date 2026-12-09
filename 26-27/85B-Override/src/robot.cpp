@@ -37,8 +37,8 @@ lemlib::Drivetrain drivetrain(
     5
 );
 
-lemlib::LateralController lateralController(3.5, 0, .273, 0, 0, 0, 0, 0, 0);
-lemlib::AngularController angularController(3, 0, .246, 0, 0, 0, 0, 0, 0);
+lemlib::LateralController lateralController(3.5, 0, .273, 3, 1, 100, 3, 500, 20);
+lemlib::AngularController angularController(3, 0, .246, 3, 1, 100, 3, 500, 0);
 
 // odom sensors. Rotation sensors on smart ports (negative port = reversed)
 // TODO: confirm ports, reversals, wheel diameters, and offsets
