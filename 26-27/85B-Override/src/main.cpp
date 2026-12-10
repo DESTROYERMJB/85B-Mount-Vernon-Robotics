@@ -257,7 +257,7 @@ void autonomous() {
                wrist.extend();
                intake.move_relative(180, 100);
                chassis.setPose(-61.489, -4.321, 90);
-               chassis.follow()
+               chassis.follow(RLfirstPin_txt, 15, 3000);
                
                 break;
             case 1:
