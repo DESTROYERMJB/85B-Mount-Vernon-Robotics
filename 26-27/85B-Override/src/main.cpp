@@ -257,7 +257,7 @@ void autonomous() {
                wrist.extend();
                intake.move_relative(180, 100);
                chassis.setPose(-61.489, -4.321, 90);
-               chassis.follow(RLfirstPin_txt, 15, 3000);
+               chassis.follow(RLfirstPin_txt, 15, 3000, {.reversed = true}, false);
                
                 break;
             case 1:
@@ -276,6 +276,7 @@ void autonomous() {
                 // Blue Left
                 wrist.extend();
                 intake.move_relative(180, 100);
+                chassis.follow(BLfirstPin_txt, 15, 3000, {.reversed = true}, false);
 
                 break;
             case 1:
