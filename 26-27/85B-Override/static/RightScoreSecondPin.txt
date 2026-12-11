@@ -1,0 +1,23 @@
+22, 21.25, 83.686
+22.266, 23.232, 80.594
+22.548, 25.212, 77.378
+22.853, 27.189, 74.023
+23.195, 29.159, 70.508
+23.583, 31.121, 66.809
+23.819, 33.105, 62.897
+23.873, 35.104, 58.72
+23.896, 37.104, 54.222
+23.913, 39.104, 49.315
+23.93, 41.104, 43.863
+23.949, 43.104, 37.63
+23.968, 45.104, 30.133
+23.99, 47.104, 20
+24, 48, 0
+24, 48, 0
+24.226, 67.999, 0
+endData
+127
+100
+200
+22, 21.25, 24.242, 38.398, 23.723, 24.025, 24, 48
+#PATH.JERRYIO-DATA {"appVersion":"0.11.0","format":"LemLib v0.5","gc":{"robotWidth":12,"robotHeight":12,"robotIsHolonomic":false,"showRobot":false,"uol":2.54,"pointDensity":2,"controlMagnetDistance":1.968503937007874,"fieldImage":{"displayName":"V5RC 2027 - Override","signature":"V5RC-Override-H2H-TopDownHighlighted-TileColor66_71","origin":{"__type":"built-in"}},"coordinateSystem":"VEX Gaming Positioning System"},"paths":[{"segments":[{"controls":[{"uid":"neX6QW8VI8","x":22,"y":21.25,"lock":false,"visible":true,"heading":180,"__type":"end-point"},{"uid":"uaXutmk045","x":24.242107801433544,"y":38.3984612947088,"lock":false,"visible":true,"__type":"control"},{"uid":"y8HUWK4fsg","x":23.72287305550221,"y":24.025350489725366,"lock":false,"visible":true,"__type":"control"},{"uid":"2Cm6zj4D6j","x":24,"y":48,"lock":false,"visible":true,"heading":180,"__type":"end-point"}],"speedProfiles":[],"lookaheadKeyframes":[],"uid":"6hDYBCtweK"}],"pc":{"speedLimit":{"minLimit":{"value":0,"label":"0"},"maxLimit":{"value":127,"label":"127"},"step":1,"from":20,"to":100},"bentRateApplicableRange":{"minLimit":{"value":0,"label":"0"},"maxLimit":{"value":1,"label":"1"},"step":0.001,"from":0,"to":0.1},"maxDecelerationRate":127},"name":"Path","uid":"La1fZEGYD6","lock":false,"visible":true}]}
