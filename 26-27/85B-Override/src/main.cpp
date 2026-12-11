@@ -290,7 +290,7 @@ void autonomous() {
                 chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
                 lift.move_absolute(0, 200);
                 //chassis.turnToHeading(135, 500, {}, false);
-                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 20}, false);
+                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
                 wrist.retract();
                
                 break;
