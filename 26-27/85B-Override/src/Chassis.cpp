@@ -47,9 +47,19 @@ Chassis::Chassis(Drivetrain drivetrain, LateralController lateralController, Ang
 }
 
 void Chassis::calibrate() {
+    left_motors = &m_drivetrain.leftMotors;
+    right_motors = &m_drivetrain.rightMotors;
+    angular_pid = m_angularController.pid();
+    lateral_pid = m_lateralController.pid();
+    pose_getter = [this] { return getPose(); };
+    angular_exit_conditions = m_angularController.exitConditions();
+    lateral_exit_conditions = m_lateralController.exitConditions();
+    track_width = m_drivetrain.trackWidth;
+    drift_compensation = m_drivetrain.horizontalDrift;
+    angular_slew = m_angularController.slew;
+    lateral_slew = m_lateralController.slew;
+
     for (IMU* imu : m_imus) imu->calibrate();
-    // poll for calibration to finish instead of a blind fixed delay, bounded so a disconnected
-    // or broken IMU can't hang initialize() forever
     Timer timer(3_sec);
     bool calibrating = true;
     while (calibrating && !timer.isDone()) {

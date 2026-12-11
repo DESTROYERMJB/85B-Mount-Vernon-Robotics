@@ -249,9 +249,9 @@ void follow(const asset& asset, Length lookaheadDistance, Time timeout, FollowPa
         }
 
         // move the drivetrain
-        if (params.reversed) {
-            settings.leftMotors.move(-targetLeftVel);
-            settings.rightMotors.move(-targetRightVel);
+       if (params.reversed) {
+            settings.leftMotors.move(-targetRightVel);
+            settings.rightMotors.move(-targetLeftVel);
         } else {
             settings.leftMotors.move(targetLeftVel);
             settings.rightMotors.move(targetRightVel);

@@ -10,8 +10,10 @@
 logger::Terminal terminal;
 logger::SDCard sdCard("logs.txt", true);
 
-asset(RLfirstPin_txt);
-asset(BLfirstPin_txt);
+ASSET(RLfirstPin_txt);
+ASSET(BLfirstPin_txt);
+ASSET(BLsecondPin_txt);
+ASSET(BLscoreSecondPin_txt);
 
 
 // Can mess with bot
@@ -254,10 +256,39 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Red Left 
-               wrist.extend();
-               intake.move_relative(180, 100);
-               chassis.setPose(-61.489, -4.321, 90);
-               chassis.follow(RLfirstPin_txt, 15, 3000, {.reversed = true}, false);
+               claw.extend();
+                intake.move_relative(180, 100);
+                pros::delay(500);
+                 intake.move_relative(180, 100);
+                chassis.setPose(59.5, 0, 90);
+                pros::delay(500);
+                //chassis.moveToPoint(50, 4.321, 2000, {.reversed = true}, false);
+                lift.move_absolute(110, 100);
+                chassis.follow(BLfirstPin_txt, 10, 1500, {.reversed = true}, false);
+                chassis.turnToHeading(180, 500, {}, false);
+                //chassis.moveToPoint(47.273, 17.25, 1000, {.reversed = false}, false);
+                lift.move_absolute(0, 200);
+                pros::delay(500);
+                wrist.extend();
+                pros::delay(500);
+                chassis.moveToPoint(47.273, 0, 2000, {.reversed = false}, false);
+                chassis.follow(BLsecondPin_txt, 10, 3500, {.reversed = true}, false);
+                //chassis.turnToHeading(315, 500, {}, false);
+                wrist.retract();
+                pros::delay(250);
+                lift.move_absolute(350, 200);
+                chassis.turnToHeading(135, 500, {}, false);
+                chassis.follow(BLscoreSecondPin_txt, 10, 2000, {.reversed = true}, false);
+                //chassis.moveToPoint(47, 23, 2000, {.reversed = true}, false);
+                pros::delay(200);
+                lift.move_absolute(275, 175);
+                pros::delay(500);
+                wrist.extend();
+                chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
+                lift.move_absolute(0, 200);
+                //chassis.turnToHeading(135, 500, {}, false);
+                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 20}, false);
+                wrist.retract();
                
                 break;
             case 1:
@@ -274,9 +305,39 @@ void autonomous() {
         switch (selected_routine) {
             case 0:
                 // Blue Left
-                wrist.extend();
+                claw.extend();
                 intake.move_relative(180, 100);
-                chassis.follow(BLfirstPin_txt, 15, 3000, {.reversed = true}, false);
+                chassis.setPose(59.5, 0, 90);
+                pros::delay(500);
+                //chassis.moveToPoint(50, 4.321, 2000, {.reversed = true}, false);
+                lift.move_absolute(110, 100);
+                chassis.follow(BLfirstPin_txt, 10, 1500, {.reversed = true}, false);
+                chassis.turnToHeading(180, 500, {}, false);
+                //chassis.moveToPoint(47.273, 17.25, 1000, {.reversed = false}, false);
+                lift.move_absolute(0, 200);
+                pros::delay(500);
+                wrist.extend();
+                pros::delay(500);
+                chassis.moveToPoint(47.273, 0, 2000, {.reversed = false}, false);
+                chassis.follow(BLsecondPin_txt, 10, 3500, {.reversed = true}, false);
+                //chassis.turnToHeading(315, 500, {}, false);
+                wrist.retract();
+                pros::delay(250);
+                lift.move_absolute(350, 200);
+                chassis.turnToHeading(135, 500, {}, false);
+                chassis.follow(BLscoreSecondPin_txt, 10, 2000, {.reversed = true}, false);
+                //chassis.moveToPoint(47, 23, 2000, {.reversed = true}, false);
+                pros::delay(200);
+                lift.move_absolute(275, 175);
+                pros::delay(500);
+                wrist.extend();
+                chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
+                lift.move_absolute(0, 200);
+                //chassis.turnToHeading(135, 500, {}, false);
+                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
+                wrist.retract();
+
+
                 break;
             case 1:
                 // Blue Right
