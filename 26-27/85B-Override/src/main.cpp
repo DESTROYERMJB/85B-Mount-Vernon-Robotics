@@ -506,17 +506,17 @@ void opcontrol() {
         }
 
         if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
-            if (!wristExtended && blocking) {
-                wrist.extend();
-            } else {
-                wrist.retract();
-            }
-            wrist.toggle();
-            wristExtended = !wristExtended;
+            //if (!wristExtended && blocking) {
+            //    wrist.extend();
+            //} else {
+           //     wrist.retract();
+           // }
+            claw.toggle();
+           // wristExtended = !wristExtended;
         }
         if (driveController.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) {
-            claw.toggle();
-            clawClamped = !clawClamped;
+            wrist.toggle();
+            //clawClamped = !clawClamped;
         }
 
         // Pass the drive controller inputs to the chassis for driving control
