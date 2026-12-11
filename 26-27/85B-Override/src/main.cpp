@@ -277,7 +277,6 @@ void autonomous() {
                 wrist.extend();
                 intake.move_relative(180, 100);
                 chassis.follow(BLfirstPin_txt, 15, 3000, {.reversed = true}, false);
-
                 break;
             case 1:
                 // Blue Right
