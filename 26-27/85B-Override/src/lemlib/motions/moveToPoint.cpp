@@ -30,8 +30,8 @@ void moveToPoint(V2Position target, Time timeout, MoveToPointParams params, Move
         // check if the robot is close enough to start settling
         if (!close && pose.distanceTo(target) < 7.5_in) {
             close = true;
-            params.maxLateralSpeed = max(abs(prevLateralOut), .47);
-            params.maxAngularSpeed = max(abs(prevLateralOut), .47);
+            params.maxLateralSpeed = units::min(params.maxLateralSpeed, max(abs(prevLateralOut), .47));
+            params.maxAngularSpeed = units::min(params.maxAngularSpeed, max(abs(prevLateralOut), .47));
         }
 
         // calculate error

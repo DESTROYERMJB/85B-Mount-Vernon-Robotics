@@ -27,7 +27,8 @@ void moveToPose(Pose target, Time timeout, MoveToPoseParams params, MoveToPoseSe
         // check if the robot is close enough to the target to start settling
         if (pose.distanceTo(target) < 7.5_in && close == false) {
             close = true;
-            params.maxLateralSpeed = max(abs(prevLateralOut), 0.47);
+            params.maxLateralSpeed = units::min(params.maxLateralSpeed, max(abs(prevLateralOut), .47));
+            params.maxAngularSpeed = units::min(params.maxAngularSpeed, max(abs(prevLateralOut), .47));
         }
 
         // find the carrot point
