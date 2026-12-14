@@ -17,6 +17,7 @@ ASSET(BLscoreSecondPin_txt);
 ASSET(RightFirstPin_txt);
 ASSET(RightSecondPin_txt);
 ASSET(RightScoreSecondPin_txt);
+ASSET(rightredtemporary_txt);
 
 
 // Can mess with bot
@@ -278,7 +279,7 @@ void autonomous() {
                 chassis.follow(BLsecondPin_txt, 10, 3500, {.reversed = true}, false);
                 //chassis.turnToHeading(315, 500, {}, false);
                 wrist.retract();
-                pros::delay(250);
+                pros::delay(100);
                 lift.move_absolute(350, 200);
                 chassis.turnToHeading(135, 500, {}, false);
                 chassis.follow(BLscoreSecondPin_txt, 10, 2000, {.reversed = true}, false);
@@ -290,12 +291,13 @@ void autonomous() {
                 chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
                 lift.move_absolute(0, 200);
                 //chassis.turnToHeading(135, 500, {}, false);
-                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
+                chassis.moveToPoint(44,44, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
                 wrist.retract();
                
                 break;
             case 1:
                 // Red Right
+                /** 
                 claw.extend();
                 intake.move_relative(180, 100);
                 pros::delay(500);
@@ -327,8 +329,13 @@ void autonomous() {
                 chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
                 lift.move_absolute(0, 200);
                 //chassis.turnToHeading(135, 500, {}, false);
-                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
+                 chassis.moveToPoint(43.75,43.25, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
                 wrist.retract();
+                */
+                chassis.setPose(36, 59.5, 180);
+                chassis.follow(rightredtemporary_txt, 10, 2000, {.reversed = true}, false);
+                chassis.turnToHeading(90, 500, {}, false);
+                wrist.extend();
                 break;
             case 2:
                 // Red Skills
@@ -358,7 +365,7 @@ void autonomous() {
                 chassis.follow(BLsecondPin_txt, 10, 3500, {.reversed = true}, false);
                 //chassis.turnToHeading(315, 500, {}, false);
                 wrist.retract();
-                pros::delay(250);
+                pros::delay(100);
                 lift.move_absolute(350, 200);
                 chassis.turnToHeading(135, 500, {}, false);
                 chassis.follow(BLscoreSecondPin_txt, 10, 2000, {.reversed = true}, false);
@@ -370,7 +377,7 @@ void autonomous() {
                 chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
                 lift.move_absolute(0, 200);
                 //chassis.turnToHeading(135, 500, {}, false);
-                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
+                chassis.moveToPoint(43.75,43.25, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
                 wrist.retract();
 
 
@@ -406,7 +413,7 @@ void autonomous() {
                 chassis.moveToPoint(22,22, 2000, {.reversed = false}, false);
                 lift.move_absolute(0, 200);
                 //chassis.turnToHeading(135, 500, {}, false);
-                chassis.moveToPoint(44.5,44.5, 3000, {.reversed = true,.maxLateralSpeed = 15}, false);
+                chassis.moveToPoint(42.5,43, 3000, {.reversed = true,.maxLateralSpeed = .5}, false);
                 wrist.retract();
                 break;
             default:
