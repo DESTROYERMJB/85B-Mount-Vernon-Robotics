@@ -1,0 +1,4 @@
+Diagnostics:
+  Suppress:
+    - static_assert_requirement_failed
+    - predefined-identifier-outside-function
